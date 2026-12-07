@@ -1,649 +1,1233 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<!-- ============================================================
-     SISTEMA DE GESTÃO DE ASSISTÊNCIA TÉCNICA PARA LAVANDERIAS
-     Versão: 1.8 (Removido cálculo automático, adicionado aviso de R$ 1,80/km)
-     Modo: HTML puro + JavaScript (sem servidor, sem banco de dados)
-     ============================================================ -->
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0f172a">
-<title>Assistência Técnica — Lavanderias</title>
+  <!-- ============================================================
+       ASSISTÊNCIA TÉCNICA PARA LAVANDERIAS — ABERTURA DE CHAMADOS
+       Estilo: Obsidian Dark + Marcações Vermelhas + Sombras Profundas
+       Arquivo Único: HTML5 + CSS3 + JavaScript Puro (Vanilla JS)
+       ============================================================ -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07080c">
+  <title>Assistência Técnica para Lavanderias — Abertura de Chamados</title>
 
-<!-- FAVICON: Ícone de Máquina de Lavar -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='10' y='10' width='80' height='80' rx='20' fill='%236366f1'/%3E%3Crect x='20' y='20' width='60' height='15' rx='5' fill='%23cbd5e1'/%3E%3Ccircle cx='30' cy='27.5' r='3' fill='%23ef4444'/%3E%3Ccircle cx='40' cy='27.5' r='3' fill='%23f59e0b'/%3E%3Ccircle cx='50' cy='27.5' r='3' fill='%2310b981'/%3E%3Crect x='65' y='22' width='10' height='11' rx='2' fill='%2394a3b8'/%3E%3Ccircle cx='50' cy='60' r='22' fill='%23e2e8f0' stroke='%23cbd5e1' stroke-width='4'/%3E%3Ccircle cx='50' cy='60' r='16' fill='%23bfdbfe'/%3E%3Cpath d='M40 60 Q45 55 50 60 T60 60' stroke='%233b82f6' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <!-- FAVICON: Ícone Vetorial (SVG) de Máquina de Lavar Escuro + Vermelho -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='8' width='84' height='84' rx='20' fill='%2311131a' stroke='%23ef4444' stroke-width='4'/%3E%3Crect x='18' y='18' width='64' height='15' rx='5' fill='%2307080c'/%3E%3Ccircle cx='28' cy='25.5' r='3.5' fill='%23ef4444'/%3E%3Ccircle cx='39' cy='25.5' r='3.5' fill='%23f87171'/%3E%3Crect x='64' y='21' width='12' height='9' rx='2' fill='%23dc2626'/%3E%3Ccircle cx='50' cy='61' r='23' fill='%2307080c' stroke='%23ef4444' stroke-width='5'/%3E%3Ccircle cx='50' cy='61' r='16' fill='%2318181b'/%3E%3Cpath d='M36 62 Q43 54 50 62 T64 62' stroke='%23ef4444' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  /* PALETA DE CORES ESCURA */
-  :root{
-    --primary: #6366f1;
-    --primary-hover: #4f46e5;
-    --bg-body: #0f172a;      
-    --bg-card: #1e293b;      
-    --text-main: #f8fafc;    
-    --text-muted: #94a3b8;   
-    --border: #334155;       
-    --whatsapp: #25D366;
-    --whatsapp-hover: #1ebe5d;
-    --danger: #ef4444;
-    --danger-bg: rgba(239, 68, 68, 0.1);
-    --radius-lg: 16px;
-    --radius-md: 10px;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
-    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4), 0 2px 4px -1px rgba(0,0,0,0.2);
-  }
-  
-  *{box-sizing:border-box; margin: 0; padding: 0;}
-  
-  body{
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-body);
-    color: var(--text-main);
-    line-height: 1.5;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
-  }
+  <!-- GOOGLE FONTS: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  /* CABEÇALHO */
-  header{
-    background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.95)), url('https://images.unsplash.com/photo-1517677208171-0bc6725a3e60?q=80&w=2070&auto=format&fit=crop');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    min-height: 380px;
-    padding: 40px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    border-bottom: 1px solid var(--border);
-  }
+  <style>
+    :root {
+      --bg-obsidian: #07080c;
+      --bg-card-top: #141720;
+      --bg-card-bottom: #0d0f16;
+      --bg-input: #080a0f;
+      --border-dark: #252936;
+      --crimson: #ef4444;
+      --crimson-bright: #ff2e4c;
+      --crimson-deep: #991b1b;
+      --crimson-glow: rgba(239, 68, 68, 0.24);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --warning-bg: rgba(245, 158, 11, 0.1);
+      --warning-border: #f59e0b;
+      --warning-text: #fde68a;
+      --radius-xl: 22px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
 
-  /* EFEITO DE VIDRO */
-  .glass-container {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
-    padding: 30px 40px;
-    text-align: center;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    max-width: 600px;
-    width: 100%;
-    animation: fadeIn 0.8s ease-out;
-  }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  
-  .logo-icon {
-    width: 64px;
-    height: 64px;
-    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
-  }
+    html {
+      scroll-behavior: smooth;
+      color-scheme: dark;
+    }
 
-  header h1{
-    margin: 0;
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: #ffffff;
-    letter-spacing: -0.02em;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.6);
-  }
-  header p{
-    margin: 4px 0 0;
-    font-size: 1rem;
-    color: #cbd5e1;
-    font-weight: 500;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
-  }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 15% 18%, rgba(220, 38, 38, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 65%, rgba(239, 68, 68, 0.09), transparent 42%),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
 
-  main{
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 32px 16px 60px;
-    flex: 1;
-    width: 100%;
-  }
+    /* ============================================================
+       CABEÇALHO GLASSMORPHISM + LAVANDERIA VERMELHA + SOMBRAS
+       ============================================================ */
+    header.hero-header {
+      position: relative;
+      padding: 64px 20px 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        linear-gradient(180deg, rgba(7, 8, 12, 0.62) 0%, rgba(7, 8, 12, 0.92) 78%, #07080c 100%),
+        url('https://images.pexels.com/photos/7030070/pexels-photo-7030070.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200');
+      background-size: cover;
+      background-position: center;
+      border-bottom: 1px solid rgba(239, 68, 68, 0.32);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.9), 0 4px 24px rgba(220, 38, 38, 0.18);
+      overflow: hidden;
+    }
 
-  /* Cards */
-  section.card{
-    background: var(--bg-card);
-    border-radius: var(--radius-lg);
-    padding: 24px;
-    margin-bottom: 20px;
-    box-shadow: var(--shadow-sm);
-    border: 1px solid var(--border);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-  section.card:hover {
-    box-shadow: var(--shadow-md);
-  }
-  section.card h2{
-    margin: 0 0 20px;
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--text-main);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-  }
-  section.card h2 span.step {
-    background: var(--primary);
-    color: white;
-    width: 26px;
-    height: 26px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    font-size: 0.8rem;
-    font-weight: 700;
-  }
+    header.hero-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, rgba(239, 68, 68, 0.26), transparent 62%);
+      pointer-events: none;
+    }
 
-  /* Formulários */
-  label{
-    display:block;
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--text-muted);
-    margin: 16px 0 6px;
-  }
-  label:first-of-type { margin-top: 0; }
-  
-  input, select, textarea {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    font-size: 0.95rem;
-    font-family: inherit;
-    background: var(--bg-body);
-    color: var(--text-main);
-    transition: all 0.2s ease;
-  }
-  
-  input::placeholder, textarea::placeholder {
-    color: #64748b;
-  }
+    .glass-box {
+      position: relative;
+      z-index: 1;
+      max-width: 660px;
+      width: 100%;
+      padding: 36px 30px;
+      text-align: center;
+      background: linear-gradient(145deg, rgba(20, 23, 32, 0.72), rgba(10, 12, 18, 0.82));
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top: 2px solid var(--crimson);
+      border-radius: var(--radius-xl);
+      box-shadow:
+        0 32px 64px -12px rgba(0, 0, 0, 0.95),
+        0 0 45px -8px rgba(239, 68, 68, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
 
-  input:hover, select:hover, textarea:hover {
-    border-color: #475569;
-  }
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    background: #0f172a;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
-  }
-  textarea{resize:vertical; min-height:100px;}
-  
-  .grid{display:grid; gap:0 16px;}
-  @media(min-width:600px){
-    .grid-2{grid-template-columns:1fr 1fr;}
-  }
+    /* Cantoneiras Vermelhas no Glass Box */
+    .glass-box::before,
+    .glass-box::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+    }
 
-  /* Botões */
-  .btn{
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    padding: 16px;
-    border: none;
-    border-radius: var(--radius-md);
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    text-decoration: none;
-    transition: all 0.2s ease;
-    font-family: inherit;
-  }
-  .btn:hover { transform: translateY(-2px); }
-  .btn:active { transform: translateY(0); }
-  
-  .btn-whats{
-    background: var(--whatsapp);
-    color: #fff;
-    margin-top: 24px;
-    font-size: 1.1rem;
-    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.2);
-  }
-  .btn-whats:hover {
-    background: var(--whatsapp-hover);
-    box-shadow: 0 6px 16px rgba(37, 211, 102, 0.3);
-  }
-  
-  .btn-sec{
-    background: var(--border);
-    color: var(--text-main);
-    font-size: 0.85rem;
-    padding: 12px;
-  }
-  .btn-sec:hover { background: #475569; }
-  
-  .btn-danger{
-    background: var(--danger-bg);
-    color: var(--danger);
-    border: 1px solid rgba(239, 68, 68, 0.2);
-  }
-  .btn-danger:hover { background: rgba(239, 68, 68, 0.2); }
+    .glass-box::before {
+      bottom: 12px;
+      left: 12px;
+      border-bottom: 2px solid var(--crimson);
+      border-left: 2px solid var(--crimson);
+      border-bottom-left-radius: 5px;
+    }
 
-  /* Avisos e Erros */
-  .aviso{
-    font-size: 0.85rem;
-    color: #fcd34d;
-    background: rgba(245, 158, 11, 0.1);
-    border-left: 3px solid #f59e0b;
-    padding: 14px;
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
-    margin-top: 16px;
-    line-height: 1.5;
-  }
-  .erro{
-    color: var(--danger);
-    font-size: 0.85rem;
-    margin-top: 12px;
-    font-weight: 500;
-    text-align: center;
-  }
-  .obrig{color: var(--danger);}
+    .glass-box::after {
+      bottom: 12px;
+      right: 12px;
+      border-bottom: 2px solid var(--crimson);
+      border-right: 2px solid var(--crimson);
+      border-bottom-right-radius: 5px;
+    }
 
-  /* Histórico */
-  .hist-item{
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 16px;
-    margin-bottom: 12px;
-    font-size: 0.85rem;
-    background: rgba(15, 23, 42, 0.5);
-    transition: border-color 0.2s;
-  }
-  .hist-item:hover { border-color: #475569; }
-  .hist-item .prot{
-    font-weight: 700;
-    color: var(--primary);
-    font-size: 0.95rem;
-    margin-bottom: 4px;
-  }
-  .hist-item .acoes{display:flex; gap:10px; margin-top:14px;}
-  .hist-item .acoes .btn{width:auto; flex:1; padding: 10px;}
-  .vazio{font-size:0.9rem; color:var(--text-muted); text-align:center; padding:20px 0;}
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.22);
+    }
 
-  /* Rodapé */
-  footer{
-    background: var(--bg-card);
-    border-top: 1px solid var(--border);
-    padding: 30px 20px;
-    text-align: center;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    line-height: 1.6;
-  }
-  footer strong { 
-    color: var(--text-main); 
-    font-size: 1rem;
-    display: block;
-    margin-bottom: 4px;
-  }
-</style>
+    .badge-status .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 10px var(--crimson);
+      animation: pulseRed 2s infinite;
+    }
+
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+      50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+    }
+
+    .washer-icon {
+      width: 74px;
+      height: 74px;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 16px rgba(239, 68, 68, 0.4));
+      transition: transform 0.3s ease;
+    }
+
+    .glass-box:hover .washer-icon {
+      transform: scale(1.05) rotate(-2deg);
+    }
+
+    .glass-box h1 {
+      font-size: clamp(1.45rem, 3.8vw, 2.05rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+      line-height: 1.2;
+    }
+
+    .glass-box h1 span {
+      color: var(--crimson);
+      text-shadow: 0 0 22px rgba(239, 68, 68, 0.45);
+    }
+
+    .glass-box p {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      max-width: 480px;
+    }
+
+    /* ============================================================
+       CARTÕES COM MARCAÇÕES VERMELHAS E SOMBRAS MULTICAMADAS
+       ============================================================ */
+    main {
+      max-width: 840px;
+      width: 100%;
+      margin: -30px auto 0;
+      padding: 0 16px 64px;
+      position: relative;
+      z-index: 2;
+      flex: 1;
+    }
+
+    section.card {
+      position: relative;
+      background: linear-gradient(165deg, var(--bg-card-top) 0%, var(--bg-card-bottom) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-left: 3px solid var(--crimson);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      margin-bottom: 22px;
+      box-shadow:
+        0 24px 48px -12px rgba(0, 0, 0, 0.92),
+        0 8px 20px -6px rgba(0, 0, 0, 0.78),
+        0 0 26px -10px rgba(239, 68, 68, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease,
+                  box-shadow 0.25s ease;
+      overflow: hidden;
+    }
+
+    /* Faixa Laser Vermelha Superior */
+    section.card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #ef4444 0%, rgba(239, 68, 68, 0.55) 35%, transparent 85%);
+      pointer-events: none;
+    }
+
+    /* Marcação de Cantoneira Vermelha no Canto Superior Direito */
+    section.card::after {
+      content: '';
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 14px;
+      height: 14px;
+      border-top: 2px solid rgba(239, 68, 68, 0.55);
+      border-right: 2px solid rgba(239, 68, 68, 0.55);
+      border-top-right-radius: 4px;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    section.card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(239, 68, 68, 0.35);
+      border-left-color: var(--crimson-bright);
+      box-shadow:
+        0 30px 60px -12px rgba(0, 0, 0, 0.96),
+        0 0 38px -8px rgba(239, 68, 68, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    section.card:hover::after {
+      border-color: var(--crimson);
+      transform: translate(2px, -2px);
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    section.card h2 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .step-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--crimson-bright) 0%, #dc2626 55%, var(--crimson-deep) 100%);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.55), 0 4px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    .step-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    /* ============================================================
+       INPUTS ESCUROS COM SOMBRA INTERNA E BRILHO VERMELHO NO FOCUS
+       ============================================================ */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 620px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .grid-2 .field {
+      margin-bottom: 0;
+    }
+
+    .grid-2 + .field,
+    .grid-2 + .grid-2 {
+      margin-top: 16px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 7px;
+    }
+
+    label::before {
+      content: '';
+      width: 3px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--crimson);
+      box-shadow: 0 0 6px rgba(239, 68, 68, 0.7);
+    }
+
+    .req {
+      color: var(--crimson);
+      font-weight: 800;
+    }
+
+    .opt {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 0.78rem;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 13px 15px;
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.95rem;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.78);
+      transition: border-color 0.2s ease, box-shadow 0.22s ease, background-color 0.2s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    input:hover,
+    select:hover,
+    textarea:hover {
+      border-color: #3f4559;
+      background-color: #0a0d14;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      background-color: #0b0d14;
+      border-color: var(--crimson);
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.65),
+        0 0 0 4px var(--crimson-glow),
+        0 10px 24px -6px rgba(220, 38, 38, 0.42);
+    }
+
+    textarea {
+      min-height: 118px;
+      resize: vertical;
+    }
+
+    /* ============================================================
+       AVISOS E CAIXAS DE DESTAQUE COM SOMBRA
+       ============================================================ */
+    .alert-yellow {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 15px 16px;
+      background: var(--warning-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-left: 4px solid var(--warning-border);
+      border-radius: var(--radius-md);
+      color: var(--warning-text);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.75);
+    }
+
+    .notice-displacement {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 18px 20px;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.13) 0%, rgba(15, 18, 26, 0.9) 100%);
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      border-left: 4px solid var(--crimson);
+      border-radius: var(--radius-md);
+      color: #f1f5f9;
+      font-size: 0.95rem;
+      font-weight: 500;
+      line-height: 1.6;
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.85), 0 0 22px -8px rgba(239, 68, 68, 0.28);
+    }
+
+    .notice-displacement strong {
+      color: #fca5a5;
+      font-weight: 800;
+    }
+
+    .notice-icon {
+      font-size: 1.4rem;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .error-banner {
+      display: none;
+      margin: 0 0 20px;
+      padding: 15px 18px;
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      border-left: 4px solid var(--crimson-bright);
+      border-radius: var(--radius-md);
+      color: #fecaca;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 16px 32px -8px rgba(220, 38, 38, 0.42);
+    }
+
+    .error-banner.visible {
+      display: block;
+      animation: shake 0.32s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* ============================================================
+       BOTÕES MODERNOS COM EFEITO DE BRILHO E SOMBRA VERMELHA
+       ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-submit-power {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      padding: 18px 26px;
+      font-size: 1.06rem;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      background: linear-gradient(135deg, #ff2e4c 0%, #dc2626 50%, #991b1b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 18px 38px -6px rgba(220, 38, 38, 0.6),
+        0 6px 16px -4px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      margin-top: 6px;
+    }
+
+    .btn-submit-power::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 40%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: rotate(25deg);
+      transition: left 0.65s ease;
+      pointer-events: none;
+    }
+
+    .btn-submit-power:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.07);
+      box-shadow:
+        0 24px 48px -6px rgba(239, 68, 68, 0.75),
+        0 10px 22px -4px rgba(0, 0, 0, 0.92),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-submit-power:hover::after {
+      left: 130%;
+    }
+
+    .btn-submit-power:active {
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: #141720;
+      color: #f1f5f9;
+      border: 1px solid #2e3344;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    .btn-secondary:hover {
+      background: #1b202c;
+      border-color: var(--crimson);
+      box-shadow: 0 8px 18px rgba(239, 68, 68, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.38);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.24);
+      color: #ffffff;
+      border-color: var(--crimson);
+      transform: translateY(-1px);
+    }
+
+    /* ============================================================
+       HISTÓRICO LOCAL DE CHAMADOS
+       ============================================================ */
+    .history-section {
+      margin-top: 34px;
+    }
+
+    .history-count {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.18);
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 30px 16px;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      background: rgba(8, 10, 15, 0.7);
+      border: 1px dashed #2a2f3d;
+      border-radius: var(--radius-md);
+    }
+
+    .history-item {
+      background: #080a0f;
+      border: 1px solid #232734;
+      border-left: 3px solid var(--crimson);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.85);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .history-item:hover {
+      border-color: rgba(239, 68, 68, 0.45);
+      box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.9), 0 0 20px -8px rgba(239, 68, 68, 0.25);
+    }
+
+    .history-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .history-protocol {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .history-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .history-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .history-meta {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .history-defect {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      word-break: break-word;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .history-actions .btn {
+      flex: 1;
+    }
+
+    /* ============================================================
+       RODAPÉ ESCURO COM DETALHE VERMELHO
+       ============================================================ */
+    footer {
+      position: relative;
+      background: #050609;
+      border-top: 1px solid rgba(239, 68, 68, 0.3);
+      box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.85);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      line-height: 1.75;
+    }
+
+    footer::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 180px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--crimson), transparent);
+      box-shadow: 0 0 16px var(--crimson);
+    }
+
+    footer strong {
+      display: block;
+      color: var(--text-primary);
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    footer .phone-missing {
+      color: #f87171;
+      font-style: italic;
+      font-size: 0.84rem;
+    }
+  </style>
 </head>
 <body>
 
-<header>
-  <!-- Container de Vidro -->
-  <div class="glass-container">
-    
-    <!-- Ícone de Máquina de Lavar -->
-    <svg class="logo-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="10" y="10" width="80" height="80" rx="20" fill="#6366f1"/>
-      <rect x="20" y="20" width="60" height="15" rx="5" fill="#cbd5e1"/>
-      <circle cx="30" cy="27.5" r="3" fill="#ef4444"/>
-      <circle cx="40" cy="27.5" r="3" fill="#f59e0b"/>
-      <circle cx="50" cy="27.5" r="3" fill="#10b981"/>
-      <rect x="65" y="22" width="10" height="11" rx="2" fill="#94a3b8"/>
-      <circle cx="50" cy="60" r="22" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="4"/>
-      <circle cx="50" cy="60" r="16" fill="#bfdbfe"/>
-      <path d="M40 60 Q45 55 50 60 T60 60" stroke="#3b82f6" stroke-width="3" fill="none" stroke-linecap="round"/>
-    </svg>
+  <!-- CABEÇALHO GLASSMORPHISM -->
+  <header class="hero-header">
+    <div class="glass-box">
+      <div class="badge-status">
+        <span class="dot"></span>
+        Central Técnica • Atendimento via WhatsApp
+      </div>
 
-    <div>
-      <h1>Assistência Técnica</h1>
-      <p>Manutenção especializada para Lavanderias</p>
+      <!-- Ícone Vetorial (SVG) de Máquina de Lavar Escuro + Vermelho -->
+      <svg class="washer-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Ícone de Máquina de Lavar">
+        <defs>
+          <linearGradient id="washerBody" x1="10" y1="8" x2="90" y2="92" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1f2430"/>
+            <stop offset="100%" stop-color="#0b0d13"/>
+          </linearGradient>
+          <linearGradient id="crimsonRing" x1="25" y1="35" x2="75" y2="85" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ff3b5c"/>
+            <stop offset="50%" stop-color="#ef4444"/>
+            <stop offset="100%" stop-color="#991b1b"/>
+          </linearGradient>
+        </defs>
+        <rect x="8" y="8" width="84" height="84" rx="20" fill="url(#washerBody)" stroke="#ef4444" stroke-width="2.8"/>
+        <path d="M24 9.5 H76" stroke="#ff4d6d" stroke-width="3" stroke-linecap="round"/>
+        <rect x="17" y="17" width="66" height="16" rx="5.5" fill="#07080c" stroke="#272b38" stroke-width="1.5"/>
+        <circle cx="26.5" cy="25" r="3.2" fill="#ef4444"/>
+        <circle cx="36.5" cy="25" r="3.2" fill="#f87171" opacity="0.85"/>
+        <circle cx="46.5" cy="25" r="2.6" fill="#52525b"/>
+        <rect x="63" y="20.5" width="14" height="9" rx="2.5" fill="#dc2626"/>
+        <circle cx="50" cy="61" r="23.5" fill="#07080c" stroke="url(#crimsonRing)" stroke-width="4.5"/>
+        <circle cx="50" cy="61" r="16.5" fill="#131620" stroke="#3f1d28" stroke-width="1.5"/>
+        <path d="M36 62 Q43 54 50 62 T64 62" stroke="#ef4444" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M40 67 Q46 63 52 67 T61 67" stroke="#fca5a5" stroke-width="2" stroke-opacity="0.65" fill="none" stroke-linecap="round"/>
+      </svg>
+
+      <div>
+        <h1>Assistência Técnica <span>Lavanderias</span></h1>
+        <p>Manutenção preventiva e corretiva de alta performance para máquinas de lavanderia comercial e industrial.</p>
+      </div>
     </div>
+  </header>
 
-  </div>
-</header>
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main>
+    <form id="formChamado" novalidate>
 
-<main>
-
-  <form id="formSolic" onsubmit="return false;">
-
-    <section class="card">
-      <h2><span class="step">1</span> Dados do Cliente</h2>
-      <label>Nome completo <span class="obrig">*</span></label>
-      <input type="text" id="cliNome" placeholder="Seu nome" required>
-
-      <div class="grid grid-2">
-        <div>
-          <label>Telefone / WhatsApp <span class="obrig">*</span></label>
-          <input type="tel" id="cliTelefone" placeholder="(11) 91234-5678" required>
+      <!-- CARTÃO 1: DADOS DO CLIENTE -->
+      <section class="card">
+        <div class="card-header-row">
+          <h2><span class="step-circle">1</span> Dados do Cliente</h2>
+          <span class="step-tag">Etapa 01</span>
         </div>
-        <div>
-          <label>E-mail (opcional)</label>
-          <input type="email" id="cliEmail" placeholder="seu@email.com">
+
+        <div class="field">
+          <label for="cliNome">Nome completo <span class="req">*</span></label>
+          <input type="text" id="cliNome" placeholder="Digite seu nome completo" autocomplete="name" required>
         </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="cliTelefone">Telefone / WhatsApp <span class="req">*</span></label>
+            <input type="tel" id="cliTelefone" placeholder="(11) 91234-5678" autocomplete="tel" required>
+          </div>
+          <div class="field">
+            <label for="cliEmail">E-mail <span class="opt">(opcional)</span></label>
+            <input type="email" id="cliEmail" placeholder="contato@lavanderia.com.br" autocomplete="email">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cliDoc">CPF / CNPJ <span class="opt">(opcional)</span></label>
+          <input type="text" id="cliDoc" placeholder="000.000.000-00 ou 00.000.000/0001-00">
+        </div>
+      </section>
+
+      <!-- CARTÃO 2: LOCAL -->
+      <section class="card">
+        <div class="card-header-row">
+          <h2><span class="step-circle">2</span> Local</h2>
+          <span class="step-tag">Etapa 02</span>
+        </div>
+
+        <div class="field">
+          <label for="lavNome">Nome da lavanderia <span class="req">*</span></label>
+          <input type="text" id="lavNome" placeholder="Ex.: Lavanderia Central Express" required>
+        </div>
+
+        <div class="field">
+          <label for="lavEndereco">Endereço completo <span class="req">*</span></label>
+          <input type="text" id="lavEndereco" placeholder="Rua, número, complemento, bairro, cidade/UF e CEP" required>
+        </div>
+      </section>
+
+      <!-- CARTÃO 3: EQUIPAMENTO -->
+      <section class="card">
+        <div class="card-header-row">
+          <h2><span class="step-circle">3</span> Equipamento</h2>
+          <span class="step-tag">Etapa 03</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="eqTipo">Tipo de equipamento <span class="req">*</span></label>
+            <select id="eqTipo" required>
+              <option value="">Selecione o tipo…</option>
+              <option value="Lavadora">Lavadora</option>
+              <option value="Secadora">Secadora</option>
+              <option value="Lava e seca">Lava e seca</option>
+              <option value="Centrífuga / Extratora">Centrífuga / Extratora</option>
+              <option value="Calandra">Calandra</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="eqFabricante">Fabricante</label>
+            <input type="text" id="eqFabricante" placeholder="Ex.: Speed Queen, Electrolux, LG">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="eqModelo">Modelo</label>
+            <input type="text" id="eqModelo" placeholder="Ex.: SC40, LAC11, TD6-14">
+          </div>
+
+          <div class="field">
+            <label for="eqSerie">Nº de série</label>
+            <input type="text" id="eqSerie" placeholder="Código S/N da etiqueta">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="eqIdent">Identificação da máquina</label>
+          <input type="text" id="eqIdent" placeholder="Ex.: Máquina 04 — Corredor Principal">
+        </div>
+      </section>
+
+      <!-- CARTÃO 4: DEFEITO -->
+      <section class="card">
+        <div class="card-header-row">
+          <h2><span class="step-circle">4</span> Defeito</h2>
+          <span class="step-tag">Etapa 04</span>
+        </div>
+
+        <div class="field">
+          <label for="defeito">Descrição detalhada do problema <span class="req">*</span></label>
+          <textarea id="defeito" placeholder="Relate o que está acontecendo, códigos de erro exibidos no painel, barulhos incomuns ou falha durante o ciclo..." required></textarea>
+        </div>
+
+        <div class="alert-yellow">
+          <span class="notice-icon">📷</span>
+          <div>
+            <strong>Fotos e vídeos do equipamento:</strong> caso possua imagens da etiqueta, código de erro ou vídeo do funcionamento, anexe-os diretamente na conversa do WhatsApp logo após o envio deste chamado.
+          </div>
+        </div>
+      </section>
+
+      <!-- CARTÃO 5: PREFERÊNCIA DE DATA -->
+      <section class="card">
+        <div class="card-header-row">
+          <h2><span class="step-circle">5</span> Preferência de Data</h2>
+          <span class="step-tag">Etapa 05</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="agData">Data desejada <span class="req">*</span></label>
+            <input type="date" id="agData" required>
+          </div>
+
+          <div class="field">
+            <label for="agHora">Horário preferencial <span class="req">*</span></label>
+            <input type="time" id="agHora" required>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARTÃO 6: DESLOCAMENTO (APENAS AVISO INFORMATIVO) -->
+      <section class="card">
+        <div class="card-header-row">
+          <h2><span class="step-circle">6</span> Deslocamento</h2>
+          <span class="step-tag">Etapa 06</span>
+        </div>
+
+        <div class="notice-displacement">
+          <span class="notice-icon">🚗</span>
+          <div>
+            Será cobrada uma taxa de deslocamento de <strong>R$ 1,80 por km (ida e volta)</strong>. O cálculo exato será feito pelo técnico via WhatsApp.
+          </div>
+        </div>
+      </section>
+
+      <!-- MENSAGEM DE ERRO DE VALIDAÇÃO -->
+      <div id="boxErro" class="error-banner" role="alert"></div>
+
+      <!-- BOTÃO ENVIAR -->
+      <button type="submit" class="btn btn-submit-power" id="btnEnviar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+        </svg>
+        Gerar Protocolo e Enviar via WhatsApp
+      </button>
+    </form>
+
+    <!-- HISTÓRICO LOCAL DE CHAMADOS -->
+    <section class="card history-section">
+      <div class="card-header-row">
+        <h2><span class="step-circle">📋</span> Histórico de Chamados Salvos</h2>
+        <span class="history-count" id="contadorHistorico">0 chamados</span>
       </div>
 
-      <label>CPF / CNPJ (opcional)</label>
-      <input type="text" id="cliDoc" placeholder="000.000.000-00">
+      <div id="listaHistorico">
+        <div class="history-empty">Nenhum chamado registrado neste navegador até o momento.</div>
+      </div>
     </section>
+  </main>
 
-    <section class="card">
-      <h2><span class="step">2</span> Local do Atendimento</h2>
-      <label>Nome da lavanderia <span class="obrig">*</span></label>
-      <input type="text" id="lavNome" placeholder="Ex: Lavanderia Central" required>
+  <!-- RODAPÉ -->
+  <footer>
+    <strong>Assistência Técnica para Lavanderias</strong>
+    Rua das Flores, 21 — Jardim Porta L e LL, CEP 02326-150<br>
+    <span class="phone-missing">Telefone: (em falta)</span>
+  </footer>
 
-      <label>Endereço completo <span class="obrig">*</span></label>
-      <input type="text" id="lavEndereco" placeholder="Rua, número, bairro, cidade/UF" required>
-    </section>
+  <!-- LÓGICA EM JAVASCRIPT PURO (VANILLA JS) -->
+  <script>
+    (function () {
+      'use strict';
 
-    <section class="card">
-      <h2><span class="step">3</span> Equipamento</h2>
-      <div class="grid grid-2">
-        <div>
-          <label>Tipo de equipamento <span class="obrig">*</span></label>
-          <select id="eqTipo" required>
-            <option value="">Selecione…</option>
-            <option>Lavadora</option>
-            <option>Secadora</option>
-            <option>Lava e seca</option>
-            <option>Outro</option>
-          </select>
-        </div>
-        <div>
-          <label>Fabricante</label>
-          <input type="text" id="eqFabricante" placeholder="Ex: Electrolux">
-        </div>
-      </div>
+      const STORAGE_KEY = 'assistencia_lavanderias_chamados_v1';
 
-      <div class="grid grid-2">
-        <div>
-          <label>Modelo</label>
-          <input type="text" id="eqModelo" placeholder="Ex: LAC11">
-        </div>
-        <div>
-          <label>Número de série</label>
-          <input type="text" id="eqSerie" placeholder="S/N">
-        </div>
-      </div>
+      const form = document.getElementById('formChamado');
+      const boxErro = document.getElementById('boxErro');
+      const listaHistoricoEl = document.getElementById('listaHistorico');
+      const contadorHistoricoEl = document.getElementById('contadorHistorico');
+      const inputTelefone = document.getElementById('cliTelefone');
+      const inputDoc = document.getElementById('cliDoc');
+      const inputData = document.getElementById('agData');
 
-      <label>Identificação da máquina</label>
-      <input type="text" id="eqIdent" placeholder="Ex.: Máquina 07 — setor fundos">
-    </section>
+      const hojeISO = new Date().toISOString().split('T')[0];
+      inputData.min = hojeISO;
 
-    <section class="card">
-      <h2><span class="step">4</span> Defeito Relatado</h2>
-      <label>O que está acontecendo? <span class="obrig">*</span></label>
-      <textarea id="defeito" placeholder="Descreva o problema com o máximo de detalhes possível..." required></textarea>
-      <div class="aviso">
-        📷 Se tiver fotos ou vídeos, anexe-os manualmente na conversa do WhatsApp após abrir o envio.
-      </div>
-    </section>
+      inputTelefone.addEventListener('input', function (e) {
+        const digitos = e.target.value.replace(/\D/g, '').slice(0, 11);
+        let formatado = '';
+        if (digitos.length > 0) formatado = '(' + digitos.slice(0, 2);
+        if (digitos.length >= 3) formatado += ') ' + digitos.slice(2, digitos.length <= 10 ? 6 : 7);
+        if (digitos.length >= 7) formatado += '-' + digitos.slice(digitos.length <= 10 ? 6 : 7);
+        e.target.value = formatado;
+      });
 
-    <section class="card">
-      <h2><span class="step">5</span> Preferência de Data</h2>
-      <div class="grid grid-2">
-        <div>
-          <label>Data desejada <span class="obrig">*</span></label>
-          <input type="date" id="agData" required>
-        </div>
-        <div>
-          <label>Horário <span class="obrig">*</span></label>
-          <input type="time" id="agHora" required>
-        </div>
-      </div>
-    </section>
+      inputDoc.addEventListener('input', function (e) {
+        const d = e.target.value.replace(/\D/g, '').slice(0, 14);
+        if (d.length <= 11) {
+          e.target.value = d
+            .replace(/(\d{3})(\d)/, '$1.$2')
+            .replace(/(\d{3})(\d)/, '$1.$2')
+            .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        } else {
+          e.target.value = d
+            .replace(/^(\d{2})(\d)/, '$1.$2')
+            .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+            .replace(/\.(\d{3})(\d)/, '.$1/$2')
+            .replace(/(\d{4})(\d)/, '$1-$2');
+        }
+      });
 
-    <section class="card">
-      <h2><span class="step">6</span> Informações de Deslocamento</h2>
-      <div class="aviso" style="margin-top: 0;">
-        ⚠️ <strong>Atenção:</strong> Será cobrada uma taxa de deslocamento de <strong>R$ 1,80 por km</strong> (ida e volta).<br><br>
-        O cálculo exato da distância será realizado pelo nosso técnico no momento do atendimento via WhatsApp.
-      </div>
-    </section>
+      function escaparHTML(texto) {
+        const div = document.createElement('div');
+        div.textContent = texto || '';
+        return div.innerHTML;
+      }
 
-    <button type="button" class="btn btn-whats" id="btnEnviar">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-      Gerar Protocolo e Enviar
-    </button>
-    <div class="erro" id="msgErro"></div>
+      function gerarProtocolo() {
+        const agora = new Date();
+        const ano = agora.getFullYear();
+        const mes = String(agora.getMonth() + 1).padStart(2, '0');
+        const dia = String(agora.getDate()).padStart(2, '0');
+        const aleatorio = Math.floor(1000 + Math.random() * 9000);
+        return 'OS-' + ano + mes + dia + '-' + aleatorio;
+      }
 
-  </form>
+      function formatarDataBR(iso) {
+        if (!iso) return '';
+        const partes = iso.split('-');
+        return partes.length === 3 ? partes[2] + '/' + partes[1] + '/' + partes[0] : iso;
+      }
 
-  <section class="card" style="margin-top: 32px;">
-    <h2>📋 Histórico deste Aparelho</h2>
-    <div id="historico"><div class="vazio">Nenhuma solicitação registrada neste aparelho.</div></div>
-    <button class="btn btn-sec btn-danger" id="btnLimparHist" style="margin-top:12px;">🗑️ Limpar Histórico Local</button>
-  </section>
+      function coletarDadosFormulario() {
+        return {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          protocolo: gerarProtocolo(),
+          criadoEm: new Date().toLocaleString('pt-BR'),
+          cliente: {
+            nome: document.getElementById('cliNome').value.trim(),
+            telefone: document.getElementById('cliTelefone').value.trim(),
+            email: document.getElementById('cliEmail').value.trim(),
+            doc: document.getElementById('cliDoc').value.trim()
+          },
+          lavanderia: {
+            nome: document.getElementById('lavNome').value.trim(),
+            endereco: document.getElementById('lavEndereco').value.trim()
+          },
+          equipamento: {
+            tipo: document.getElementById('eqTipo').value.trim(),
+            fabricante: document.getElementById('eqFabricante').value.trim(),
+            modelo: document.getElementById('eqModelo').value.trim(),
+            serie: document.getElementById('eqSerie').value.trim(),
+            identificacao: document.getElementById('eqIdent').value.trim()
+          },
+          defeito: document.getElementById('defeito').value.trim(),
+          agendamento: {
+            data: document.getElementById('agData').value.trim(),
+            hora: document.getElementById('agHora').value.trim()
+          }
+        };
+      }
 
-</main>
+      function validarCampos(dados) {
+        const pendentes = [];
+        if (!dados.cliente.nome) pendentes.push('Nome');
+        if (!dados.cliente.telefone) pendentes.push('Telefone/WhatsApp');
+        if (!dados.lavanderia.nome) pendentes.push('Nome da lavanderia');
+        if (!dados.lavanderia.endereco) pendentes.push('Endereço completo');
+        if (!dados.equipamento.tipo) pendentes.push('Tipo de equipamento');
+        if (!dados.defeito) pendentes.push('Descrição do defeito');
+        if (!dados.agendamento.data) pendentes.push('Data');
+        if (!dados.agendamento.hora) pendentes.push('Horário');
+        return pendentes;
+      }
 
-<footer>
-  <strong>Assistência Técnica para Lavanderias</strong>
-  Rua das Flores, 21 — Jardim Porta L e LL<br>
-  CEP 02326-150 • Telefone: (a definir)
-</footer>
+      function montarMensagemWhatsApp(d) {
+        const separador = '────────────────────';
+        const linhas = [
+          '*CHAMADO DE ASSISTÊNCIA TÉCNICA — LAVANDERIAS*',
+          '*Protocolo:* ' + d.protocolo,
+          separador,
+          '*CLIENTE*',
+          '*Nome:* ' + d.cliente.nome,
+          '*Telefone/WhatsApp:* ' + d.cliente.telefone,
+          d.cliente.email ? '*E-mail:* ' + d.cliente.email : '',
+          d.cliente.doc ? '*CPF/CNPJ:* ' + d.cliente.doc : '',
+          separador,
+          '*LAVANDERIA*',
+          '*Lavanderia:* ' + d.lavanderia.nome,
+          '*Endereço:* ' + d.lavanderia.endereco,
+          separador,
+          '*EQUIPAMENTO*',
+          '*Tipo:* ' + d.equipamento.tipo,
+          d.equipamento.fabricante ? '*Fabricante:* ' + d.equipamento.fabricante : '',
+          d.equipamento.modelo ? '*Modelo:* ' + d.equipamento.modelo : '',
+          d.equipamento.serie ? '*Nº de série:* ' + d.equipamento.serie : '',
+          d.equipamento.identificacao ? '*Identificação:* ' + d.equipamento.identificacao : '',
+          separador,
+          '*DEFEITO*',
+          d.defeito,
+          separador,
+          '*AGENDAMENTO*',
+          '*Data:* ' + formatarDataBR(d.agendamento.data),
+          '*Horário:* ' + d.agendamento.hora,
+          separador,
+          'O cliente está ciente da taxa de deslocamento de R$ 1,80/km (a calcular pelo técnico).'
+        ];
 
-<script>
-/* ============================================================
-   CONFIGURAÇÕES DO SISTEMA (FIXAS NO CÓDIGO)
-   ============================================================ */
-const CONFIG = {
-  whatsapp: '', // Deixe em branco para abrir a tela de escolha de contato
-  origem: 'Rua das Flores, 21, Jardim Porta L e LL, CEP 02326-150',
-  valorKm: 1.80 // Apenas informativo agora
-};
+        return linhas.filter(Boolean).join('\n');
+      }
 
-const HIST_KEY = 'atlav_historico_v1';
+      function enviarParaWhatsApp(mensagem) {
+        const url = 'https://wa.me/?text=' + encodeURIComponent(mensagem);
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
 
-/* ============================================================
-   DADOS E MENSAGEM
-   ============================================================ */
-function gerarProtocolo(){
-  const agora = new Date();
-  const y = agora.getFullYear();
-  const m = String(agora.getMonth()+1).padStart(2,'0');
-  const d = String(agora.getDate()).padStart(2,'0');
-  const r = String(Math.floor(Math.random()*9000)+1000);
-  return `OS-${y}${m}${d}-${r}`;
-}
+      function obterHistorico() {
+        try {
+          const bruto = localStorage.getItem(STORAGE_KEY);
+          const lista = bruto ? JSON.parse(bruto) : [];
+          return Array.isArray(lista) ? lista : [];
+        } catch (err) {
+          return [];
+        }
+      }
 
-function coletarDados(){
-  return {
-    protocolo: gerarProtocolo(),
-    criadoEm: new Date().toLocaleString('pt-BR'),
-    cliente: {
-      nome: document.getElementById('cliNome').value.trim(),
-      telefone: document.getElementById('cliTelefone').value.trim(),
-      email: document.getElementById('cliEmail').value.trim(),
-      doc: document.getElementById('cliDoc').value.trim()
-    },
-    lavanderia: {
-      nome: document.getElementById('lavNome').value.trim(),
-      endereco: document.getElementById('lavEndereco').value.trim()
-    },
-    equipamento: {
-      tipo: document.getElementById('eqTipo').value,
-      fabricante: document.getElementById('eqFabricante').value.trim(),
-      modelo: document.getElementById('eqModelo').value.trim(),
-      serie: document.getElementById('eqSerie').value.trim(),
-      ident: document.getElementById('eqIdent').value.trim()
-    },
-    defeito: document.getElementById('defeito').value.trim(),
-    agendamento: {
-      data: document.getElementById('agData').value,
-      hora: document.getElementById('agHora').value
-    }
-  };
-}
+      function gravarHistorico(lista) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+        } catch (err) {
+          // Ignora falha de quota do navegador
+        }
+      }
 
-function validar(dados){
-  const faltando = [];
-  if (!dados.cliente.nome) faltando.push('Nome');
-  if (!dados.cliente.telefone) faltando.push('Telefone');
-  if (!dados.lavanderia.nome) faltando.push('Lavanderia');
-  if (!dados.lavanderia.endereco) faltando.push('Endereço');
-  if (!dados.equipamento.tipo) faltando.push('Equipamento');
-  if (!dados.defeito) faltando.push('Defeito');
-  if (!dados.agendamento.data) faltando.push('Data');
-  if (!dados.agendamento.hora) faltando.push('Horário');
-  return faltando;
-}
+      function adicionarAoHistorico(chamado) {
+        const lista = obterHistorico();
+        lista.unshift(chamado);
+        gravarHistorico(lista.slice(0, 50));
+        renderizarHistorico();
+      }
 
-function montarMensagem(d){
-  const linha = '──────────────────';
-  const dataFmt = d.agendamento.data ? d.agendamento.data.split('-').reverse().join('/') : '';
+      function renderizarHistorico() {
+        const lista = obterHistorico();
+        contadorHistoricoEl.textContent = lista.length + (lista.length === 1 ? ' chamado' : ' chamados');
 
-  return [
-    '*NOVA SOLICITAÇÃO DE ATENDIMENTO*',
-    `Protocolo: *${d.protocolo}*`,
-    linha,
-    '*CLIENTE*',
-    `Nome: ${d.cliente.nome}`,
-    `Telefone: ${d.cliente.telefone}`,
-    d.cliente.email ? `E-mail: ${d.cliente.email}` : '',
-    d.cliente.doc   ? `CPF/CNPJ: ${d.cliente.doc}` : '',
-    linha,
-    '*LAVANDERIA*',
-    `Nome: ${d.lavanderia.nome}`,
-    `Endereço: ${d.lavanderia.endereco}`,
-    linha,
-    '*EQUIPAMENTO*',
-    `Tipo: ${d.equipamento.tipo}`,
-    d.equipamento.fabricante ? `Fabricante: ${d.equipamento.fabricante}` : '',
-    d.equipamento.modelo     ? `Modelo: ${d.equipamento.modelo}` : '',
-    d.equipamento.serie      ? `Nº de série: ${d.equipamento.serie}` : '',
-    d.equipamento.ident      ? `Identificação: ${d.equipamento.ident}` : '',
-    linha,
-    '*DEFEITO RELATADO*',
-    d.defeito,
-    linha,
-    '*AGENDAMENTO DESEJADO*',
-    `Data: ${dataFmt}`,
-    `Horário: ${d.agendamento.hora}`,
-    linha,
-    '_O cliente está ciente da taxa de deslocamento de R$ 1,80/km (a calcular pelo técnico)._'
-  ].filter(Boolean).join('\n');
-}
+        if (lista.length === 0) {
+          listaHistoricoEl.innerHTML = '<div class="history-empty">Nenhum chamado registrado neste navegador até o momento.</div>';
+          return;
+        }
 
-/* ============================================================
-   AÇÕES E HISTÓRICO
-   ============================================================ */
-function salvarNoHistorico(dados){
-  const lista = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
-  lista.unshift(dados);
-  localStorage.setItem(HIST_KEY, JSON.stringify(lista.slice(0, 50)));
-  renderizarHistorico();
-}
+        listaHistoricoEl.innerHTML = lista.map(function (item) {
+          const dataFmt = formatarDataBR(item.agendamento && item.agendamento.data ? item.agendamento.data : '');
+          const horaFmt = item.agendamento && item.agendamento.hora ? item.agendamento.hora : '';
+          const eqResumo = [
+            item.equipamento ? item.equipamento.tipo : '',
+            item.equipamento && item.equipamento.fabricante ? item.equipamento.fabricante : '',
+            item.equipamento && item.equipamento.modelo ? item.equipamento.modelo : ''
+          ].filter(Boolean).join(' • ');
 
-function renderizarHistorico(){
-  const cont = document.getElementById('historico');
-  const lista = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+          return (
+            '<div class="history-item" data-id="' + escaparHTML(item.id) + '">' +
+              '<div class="history-top">' +
+                '<span class="history-protocol">' + escaparHTML(item.protocolo) + '</span>' +
+                '<span class="history-date">' + escaparHTML(item.criadoEm) + '</span>' +
+              '</div>' +
+              '<div class="history-title">' +
+                escaparHTML(item.cliente.nome) + ' — ' + escaparHTML(item.lavanderia.nome) +
+              '</div>' +
+              '<div class="history-meta">' +
+                escaparHTML(eqResumo) + ' | Agendamento: ' + escaparHTML(dataFmt) + ' às ' + escaparHTML(horaFmt) +
+              '</div>' +
+              '<div class="history-defect">' +
+                '<strong>Defeito:</strong> ' + escaparHTML(item.defeito) +
+              '</div>' +
+              '<div class="history-actions">' +
+                '<button type="button" class="btn btn-secondary" data-action="reenviar" data-id="' + escaparHTML(item.id) + '">📲 Reenviar</button>' +
+                '<button type="button" class="btn btn-danger" data-action="excluir" data-id="' + escaparHTML(item.id) + '">🗑️ Excluir</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
 
-  if (!lista.length){
-    cont.innerHTML = '<div class="vazio">Nenhuma solicitação registrada.</div>';
-    return;
-  }
+      listaHistoricoEl.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
 
-  cont.innerHTML = lista.map((s, i) => {
-    const dataFmt = s.agendamento.data ? s.agendamento.data.split('-').reverse().join('/') : '';
-    return `
-      <div class="hist-item">
-        <div class="prot">${s.protocolo}</div>
-        <div><strong>${s.cliente.nome}</strong> — ${s.lavanderia.nome}</div>
-        <div style="color:var(--text-muted); margin-top:4px;">${s.equipamento.tipo} • ${dataFmt} às ${s.agendamento.hora}</div>
-        <div class="acoes">
-          <button class="btn btn-sec" onclick="reenviarHistorico(${i})">📲 Reenviar</button>
-          <button class="btn btn-sec btn-danger" onclick="excluirHistorico(${i})">🗑️ Excluir</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
+        const acao = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        const lista = obterHistorico();
+        const registro = lista.find(function (c) { return c.id === id; });
 
-function abrirWhatsAppComMensagem(texto){
-  let url = CONFIG.whatsapp 
-    ? `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`
-    : `https://wa.me/?text=${encodeURIComponent(texto)}`;
-  window.open(url, '_blank');
-  return true;
-}
+        if (acao === 'reenviar' && registro) {
+          const msg = montarMensagemWhatsApp(registro);
+          enviarParaWhatsApp(msg);
+        } else if (acao === 'excluir') {
+          const novaLista = lista.filter(function (c) { return c.id !== id; });
+          gravarHistorico(novaLista);
+          renderizarHistorico();
+        }
+      });
 
-document.getElementById('btnEnviar').addEventListener('click', () => {
-  const erroBox = document.getElementById('msgErro');
-  erroBox.textContent = '';
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        boxErro.classList.remove('visible');
+        boxErro.textContent = '';
 
-  const dados = coletarDados();
-  const faltando = validar(dados);
+        const dados = coletarDadosFormulario();
+        const faltando = validarCampos(dados);
 
-  if (faltando.length){
-    erroBox.textContent = 'Atenção! Preencha: ' + faltando.join(', ') + '.';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    return;
-  }
+        if (faltando.length > 0) {
+          boxErro.textContent = '⚠️ Atenção! Preencha os campos obrigatórios antes de enviar: ' + faltando.join(', ') + '.';
+          boxErro.classList.add('visible');
+          boxErro.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
 
-  const mensagem = montarMensagem(dados);
-  if (abrirWhatsAppComMensagem(mensagem)){
-    salvarNoHistorico(dados);
-    document.getElementById('defeito').value = '';
-  }
-});
+        const mensagem = montarMensagemWhatsApp(dados);
+        adicionarAoHistorico(dados);
+        enviarParaWhatsApp(mensagem);
 
-function reenviarHistorico(i){
-  const lista = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
-  const s = lista[i];
-  if (s) abrirWhatsAppComMensagem(montarMensagem(s));
-}
+        document.getElementById('defeito').value = '';
+      });
 
-function excluirHistorico(i){
-  const lista = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
-  if (!confirm('Excluir este registro do histórico local?')) return;
-  lista.splice(i, 1);
-  localStorage.setItem(HIST_KEY, JSON.stringify(lista));
-  renderizarHistorico();
-}
-
-document.getElementById('btnLimparHist').addEventListener('click', () => {
-  if (!confirm('Limpar todo o histórico local deste aparelho?')) return;
-  localStorage.removeItem(HIST_KEY);
-  renderizarHistorico();
-});
-
-/* ============================================================
-   INICIALIZAÇÃO
-   ============================================================ */
-(function init(){
-  renderizarHistorico();
-  const hoje = new Date().toISOString().split('T')[0];
-  document.getElementById('agData').min = hoje;
-})();
-</script>
+      renderizarHistorico();
+    })();
+  </script>
 </body>
 </html>
